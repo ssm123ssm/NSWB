@@ -1,10 +1,6 @@
 import Link from "next/link";
 import { ContactButton } from "./components/SiteChrome";
-import {
-  ActivityIcon,
-  ArrowIcon,
-  NeurasensePulseIcon,
-} from "./components/Icons";
+import { ActivityIcon, ArrowIcon } from "./components/Icons";
 import ProductSequence from "./components/ProductSequence";
 import ColabFeature from "./components/ColabFeature";
 import ComingSoon from "./components/ComingSoon";
@@ -48,11 +44,7 @@ function Hero() {
   return (
     <section className="relative isolate overflow-hidden">
       <div className="shell flex flex-col items-center pb-16 pt-20 text-center md:pb-24 md:pt-28">
-        <span className="pill-icon-ecg rise">
-          <NeurasensePulseIcon />
-        </span>
-
-        <h1 className="rise mt-7 max-w-4xl text-[clamp(3rem,6.4vw,4.5rem)]">
+        <h1 className="rise max-w-4xl text-[clamp(3rem,6.4vw,4.5rem)]">
           {hero.headlineHead}{" "}
           <span className="display-tone">{hero.headlineTail}</span>
         </h1>

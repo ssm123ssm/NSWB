@@ -1,13 +1,48 @@
-const products = [
+const catalogueProducts = [
   ['coLab', 'Collaboration', 'Keep project decisions beside the work they shape.', 'A team can trace a task back to its milestone, discussion and signed decision. Guests can join an individual project.', 'colab'],
-  ['NSQR', 'QR tools', 'Change where a printed QR code takes people.', 'Edit the destination of a branded code and review when, where and how people scan it.', 'nsqr'],
+  ['statClaim', 'Formal verification', 'Specify a study as a program and prove its statistical claims.', 'A declarative language and studio for checking research protocols and statistical analysis plans.', 'statclaim'],
   ['Vault', 'File security', 'Encrypt a file before it leaves your device.', 'Vault stores encrypted files and manifests. Access policies govern how a team shares its files.', 'vault'],
-  ['Presence', 'Attendance', 'Watch a register fill as people arrive.', 'QR check-ins update a session roster as attendees enter. Organisers can export the record for a session or date range.'],
   ['Lipd Hub', 'Health research', 'Connect lipid patterns with referral decisions.', 'A workspace for reviewing lipid metabolism patterns, coordinating referrals and preparing data for research.'],
   ['AES', 'Educational assessment', 'Read an essay alongside structured feedback.', 'AI-assisted scoring helps educators review written work at scale and give students consistent feedback.']
 ];
+const products = [
+  ...catalogueProducts,
+  ['NSQR', 'QR tools', 'Change where a printed QR code takes people.', 'Edit the destination of a branded code and review when, where and how people scan it.', 'nsqr'],
+  ['Presence', 'Attendance', 'Watch a register fill as people arrive.', 'QR check-ins update a session roster as attendees enter. Organisers can export the record for a session or date range.']
+];
 const $ = id => document.getElementById(id);
+$('productCount').textContent = catalogueProducts.length;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelector('.skip').addEventListener('click', event => {
+  event.preventDefault();
+  $('scene').focus();
+});
+
+const samplingExamples = {
+  fixed: {
+    status: '✓ Verified in Lean',
+    explanation: 'With two independent binomial samples and fixed arm sizes, the null rejection probability is at most 1/20 for every common success probability in [0, 1].',
+    example: 'fisher_design'
+  },
+  adaptive: {
+    status: '○ Unresolved proof obligation',
+    explanation: 'Data-dependent stopping requires a justified sampling law. The fixed-sample guarantee cannot be applied until the stopping procedure and its statistical justification are specified.',
+    example: 'fisher_adaptive'
+  }
+};
+const samplingButtons = document.querySelectorAll('.protocol-switch button');
+for (const button of samplingButtons) {
+  button.addEventListener('click', () => {
+    const sampling = button.dataset.sampling;
+    const result = samplingExamples[sampling];
+    $('protocolSampling').textContent = sampling;
+    $('protocolStatus').textContent = result.status;
+    $('protocolExplanation').textContent = result.explanation;
+    $('protocolResult').classList.toggle('unresolved', sampling === 'adaptive');
+    $('protocolStudioLink').href = 'https://ssm123ssm.github.io/statClaim/?open=paper/' + result.example;
+    for (const option of samplingButtons) option.setAttribute('aria-pressed', String(option === button));
+  });
+}
 const slug = i => products[i][0].toLowerCase().replaceAll(' ', '-');
 const presentation = {
   colab: {
@@ -15,7 +50,14 @@ const presentation = {
     summary: 'coLab brings everything your team needs to manage a project into one workspace.',
     captionDetails: 'Plan milestones, assign tasks, and track progress with help from a built-in AI project assistant. Hold meetings, chat with teammates, take notes, and store files alongside the work they belong to.'
   },
+  statclaim: {
+    image: 'media/statclaim.webp',
+    status: 'Preview',
+    summary: 'Specify study protocols and verify supported statistical guarantees in Lean.',
+    captionDetails: 'Explore typed study designs, proof obligations and sample-size planning in the open-source StatClaim studio.'
+  },
   nsqr: {
+    image: 'media/1.jpg',
     publicPage: 'https://www.neurasense.io/nsqr',
     summary: 'Change where a printed QR code sends people and track scans by day, country, and device.'
   },
@@ -27,6 +69,7 @@ const presentation = {
     captionDetails: 'Set rules for who can access each file.'
   },
   presence: {
+    image: 'media/3.jpg',
     summary: 'Presence tracks attendance in real time through QR check-ins.',
     captionDetails: 'Control who can check in and export attendance records.'
   },
@@ -37,17 +80,19 @@ const presentation = {
     summary: 'Lipd Hub helps healthcare teams spot patterns in cholesterol and other lipid test results, manage referrals, and export research data.'
   },
   aes: {
+    image: 'media/5.jpg',
     purpose: 'We developed AES to help educators score essays consistently and give students feedback on their arguments, structure, and grammar.',
     summary: 'AES uses AI to score essays and give students feedback on argument, structure, and grammar.'
   }
 };
 const productCaption = ({summary, captionDetails}) => captionDetails ? summary + ' ' + captionDetails : summary;
-const image = i => presentation[slug(i)]?.image ?? 'media/' + i + '.jpg';
+const image = i => presentation[slug(i)].image;
 const productSections = {
   colab: {Overview: 'overview', Workflow: 'communication', Features: 'features', FAQ: 'faq'},
 };
 const productAccessLinks = {
   colab: 'https://colab.neurasense.io/signup',
+  statclaim: 'https://ssm123ssm.github.io/statClaim/',
   nsqr: 'https://nsqr.neurasense.io/register',
   vault: '#information/access/Vault',
   presence: '#information/access/Presence',
@@ -86,7 +131,9 @@ products.forEach(([name, category], i) => {
     }
   }
   $('backdrops').append(shot);
-  const row = makeLink(i, 'row', '<span>'+name+'</span><span>'+category+'</span><span>Live</span>');
+  if (i >= catalogueProducts.length) return;
+  const status = presentation[productSlug].status ?? 'Live';
+  const row = makeLink(i, 'row', '<span>'+name+'</span><span>'+category+'</span><span>'+status+'</span>');
   row.onpointerenter = event => { if(event.pointerType === 'mouse'){hovering=true;select(i);} };
   row.onfocus = () => { hovering=true;select(i); };
   row.onclick = event => {
@@ -107,7 +154,7 @@ products.forEach(([name, category], i) => {
   $('roster').append(makeLink(i,'pair','<span>'+name+'</span><span>'+category+'</span>'));
 });
 
-for (const productSlug of ['vault', 'lipd-hub', 'nsqr', 'presence', 'aes']) {
+for (const productSlug of ['statclaim', 'vault', 'lipd-hub', 'aes']) {
   const i = products.findIndex((_, index) => slug(index) === productSlug);
   const [name, category] = products[i];
   const thumbnail = '<img alt="" src="'+image(i)+'"><span>'+name+' / '+category+'</span>';
@@ -173,6 +220,26 @@ const textIndexes = {
   research: {
     title: 'Research index',
     entries: [
+      {
+        title: 'StatClaim — Study designs as types',
+        featured: true,
+        authors: 'Supun Manathunga',
+        summary: [
+          'StatClaim introduces a declarative language for specifying statistical research protocols. Study models, sampling plans, hypotheses and analyses are typed declarations, with compatibility contracts governing their relationships. Statistical claims become mathematical proof obligations.',
+          'The paper demonstrates Lean-checked guarantees for supported designs, including bounds on error rates, power and interval coverage. Certificates can be replayed, and the same protocol supports sample-size planning and numerical assessment. A preprint from November 2026 describes the initial architecture; the current implementation checks the protocol as a single program in Lean.'
+        ],
+        publication: 'arXiv',
+        url: 'https://arxiv.org/abs/2611.30021',
+        fullTitle: 'StatClaim: Study Designs as Types, Protocols as Programs and Statistical Claims as Proof Obligations',
+        kind: 'Preprint',
+        date: '23 November 2026',
+        reference: 'arXiv:2611.30021',
+        institution: 'McGill University',
+        related: 'Formal verification & study design',
+        resultsHeading: 'Validation',
+        findings: [['Simon two-stage designs reproduced', '102/102'], ['Designs with error and power bounds proved in Lean', '102/102']],
+        sample: 'The paper also encodes selected components of a published COPD trial analysis plan, documenting cited and conditional guarantees.'
+      },
       {
         title: 'Aligning large language models for clinical tasks',
         authors: 'Supun Manathunga and Isuru Hettigoda',
@@ -271,7 +338,7 @@ function renderPaperDetails(paper) {
     group.append(term, detail);
     return group;
   }));
-  $('paperResultsHeading').textContent = paper.reference === 'arXiv:2308.00479' ? 'Method' : 'Reported study results';
+  $('paperResultsHeading').textContent = paper.resultsHeading ?? (paper.reference === 'arXiv:2308.00479' ? 'Method' : 'Reported study results');
   $('paperResults').replaceChildren(...paper.findings.map(([label, value]) => {
     const row = document.createElement('li');
     const result = document.createElement('strong');
@@ -292,7 +359,16 @@ function renderTextIndex(index) {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'row index-row';
-    row.textContent = entry.title;
+    if (entry.featured) {
+      row.classList.add('featured-paper-row');
+      const label = document.createElement('small');
+      label.textContent = 'Featured paper · 2026';
+      const title = document.createElement('span');
+      title.textContent = entry.title;
+      row.append(label, title);
+    } else {
+      row.textContent = entry.title;
+    }
     row.setAttribute('aria-controls', 'indexPreview');
     row.setAttribute('aria-pressed', 'false');
     row.onpointerenter = event => {
@@ -336,6 +412,8 @@ function renderTextIndex(index) {
       return paragraph;
     }));
     $('indexPreviewSource').hidden = !url;
+    $('paperProjectLink').hidden = !index.entries[i].featured;
+    preview.classList.toggle('featured-paper-preview', Boolean(index.entries[i].featured));
     if (url) source.href = url;
     else source.removeAttribute('href');
     preview.scrollTop = 0;
@@ -345,12 +423,13 @@ function renderTextIndex(index) {
   selectEntry(index === textIndexes.research ? selectedPaper : 0);
 }
 const mobileWidth = matchMedia('(max-width:760px)');
-const featuredCount = 4;
+const featuredCount = Math.min(5, catalogueProducts.length);
 const mobileCarousel = () => mobileWidth.matches && page === 'home';
 function syncCarousel() {
   if (page !== 'home') return;
   $('listTitle').textContent = mobileCarousel() ? 'Featured products' : 'Selected products';
-  select(mobileCarousel() && selected >= featuredCount ? 0 : selected);
+  const count = mobileCarousel() ? featuredCount : catalogueProducts.length;
+  select(selected >= count ? 0 : selected);
 }
 mobileWidth.addEventListener('change', syncCarousel);
 mobileWidth.addEventListener("change", () => {
@@ -389,7 +468,7 @@ function schedule() {
   const running = page==='home' && !expanded && !paused && !hovering && !document.hidden;
   [...$('rows').children].forEach((el,i)=>el.classList.toggle('running',running && i===selected));
   if (running) {
-    const count = mobileCarousel() ? featuredCount : products.length;
+    const count = mobileCarousel() ? featuredCount : catalogueProducts.length;
     timer=setTimeout(()=>select((selected+1)%count),8000);
   }
   const selectedSlug = slug(selected);
@@ -444,7 +523,7 @@ $('scene').addEventListener('wheel', event => {
   if (!deltaY || Math.abs(deltaX) > Math.abs(deltaY)) return;
   const direction = Math.sign(deltaY);
   const next = selected + direction;
-  if (next < 0 || next >= products.length) {
+  if (next < 0 || next >= catalogueProducts.length) {
     wheelTravel = 0;
     return;
   }
@@ -482,7 +561,7 @@ function menu(open) {
 $('expand').onclick=()=>menu(!expanded);
 $('shell').addEventListener('click',event=>{if(event.target.closest('a')) menu(false)});
 function hasScrollIntro(product) {
-  return product === 'nsqr' || product === 'vault' || product === 'presence' || product === 'lipd-hub';
+  return product === 'nsqr' || product === 'vault' || product === 'presence' || product === 'lipd-hub' || product === 'statclaim';
 }
 
 function productHero(i) {
@@ -893,6 +972,25 @@ function createQrReveal(pane, overview) {
   };
 }
 
+function createStatClaimReveal(overview) {
+  // Reveal the paper in successive lines, like a derivation being assembled.
+  const lines = 7;
+  return mix => {
+    if (mix === 0 || mix >= .85) {
+      overview.style.clipPath = mix ? 'none' : 'inset(100%)';
+      return;
+    }
+    const points = ['0% 0%'];
+    for (let line = 0; line < lines; line++) {
+      const width = 100 * Math.min(1, Math.max(0, (mix - line * .055) / .52));
+      points.push(`${width}% ${100 * line / lines}%`,
+                  `${width}% ${100 * (line + 1) / lines}%`);
+    }
+    points.push('0% 100%');
+    overview.style.clipPath = `polygon(${points.join(', ')})`;
+  };
+}
+
 function scrollToProductOverview(pane, overview, focusOverview) {
   cancelOverviewScroll?.();
   if (paused || reduced.matches) {
@@ -1056,7 +1154,7 @@ function renderProductBar(i, overview) {
   const access = accessUrl ? document.createElement('a') : sectionButton('Request Access ↗', 'productAccessTitle');
   if (accessUrl) {
     access.href = accessUrl;
-    access.textContent = 'Request Access ↗';
+    access.textContent = product === 'statclaim' ? 'Open studio ↗' : 'Request Access ↗';
     if (access.origin !== location.origin) {
       access.target = '_blank';
       access.rel = 'noopener noreferrer';
@@ -1073,7 +1171,8 @@ async function render() {
   const showColabPricing = route === 'p/colab/pricing';
   const accessProduct = products.find(([name]) => route === 'information/access/' + encodeURIComponent(name));
   const earlyAccess = route === 'coming-soon';
-  const target = accessProduct || earlyAccess ? 'information' : showColabPricing ? 'p/colab' : route;
+  const featuredResearch = route === 'research/statclaim';
+  const target = accessProduct || earlyAccess ? 'information' : showColabPricing ? 'p/colab' : featuredResearch ? 'research' : route;
   const tuning = target === tuningTarget;
   tuningTarget = undefined;
   cancelHold();
@@ -1087,15 +1186,31 @@ async function render() {
   page=target==='gallery'?'research':target;
   const i=products.findIndex((_,n)=>target==='p/'+slug(n));
   const reading = i >= 0;
+  const readingWork = i >= catalogueProducts.length;
   const productIndex = page === 'products';
+  const homePage = page === 'home';
+  const verificationPage = page === 'verification';
+  const workPage = page === 'work';
   const textIndex = Object.hasOwn(textIndexes, page) ? textIndexes[page] : null;
   document.body.classList.toggle('research',page==='research');
+  document.body.classList.toggle('home-page', homePage);
+  document.body.classList.toggle('verification-page', verificationPage);
+  document.body.classList.toggle('work-page', workPage);
   document.body.classList.toggle('development', page === 'in-development');
   document.body.classList.toggle('catalogue', productIndex || Boolean(textIndex));
   document.body.classList.toggle('product-index', productIndex);
   document.body.classList.toggle('text-index', Boolean(textIndex));
   const contactPage = page === 'information';
   const developmentPage = page === 'in-development';
+  $('homeVision').hidden = !homePage;
+  $('verificationPage').hidden = !verificationPage;
+  $('workPage').hidden = !workPage;
+  if (workPage) $('workPage').scrollTop = 0;
+  if (verificationPage) {
+    $('verificationPage').scrollTop = 0;
+    $('verificationPage').querySelector('.statclaim-case').scrollTop = 0;
+    $('verificationPage').querySelector('.verification-principle').scrollTop = 0;
+  }
   $('developmentPage').hidden = !developmentPage;
   $('contactCard').hidden = !contactPage;
   $('connectProfiles').hidden = !contactPage;
@@ -1105,15 +1220,17 @@ async function render() {
     if (accessProduct) $('requestSubject').value = accessProduct[0] + ' access request';
   }
   $('indexPreview').querySelector('.indexPreview-card').hidden = contactPage;
-  $('listing').hidden = reading || developmentPage || contactPage;
+  $('listing').hidden = reading || developmentPage || contactPage || verificationPage || workPage;
   $('rows').hidden = Boolean(textIndex);
   $('indexRows').hidden = !textIndex || contactPage;
   $('indexPreview').hidden = !textIndex || developmentPage || contactPage;
   $('productPreview').hidden = !productIndex;
-  $('backdrops').hidden = Boolean(textIndex);
+  $('backdrops').hidden = Boolean(textIndex) || verificationPage || workPage;
   $('feature').hidden=page!=='home';
   $('detail').hidden=!reading;
-  $('mode').hidden=reading || productIndex || (Boolean(textIndex) && page !== 'research');
+  $('footerProducts').href = readingWork ? '#work' : '#products';
+  $('footerProducts').textContent = readingWork ? '← Selected work' : '← All Products';
+  $('mode').hidden=reading || productIndex || verificationPage || workPage || (Boolean(textIndex) && page !== 'research');
   $('modeLabel').textContent = page === 'research' ? 'Hold for index' : 'Hold for Researches';
   $('mode').setAttribute('aria-label', page === 'research' ? 'Return to selected products' : 'Open Research');
   $('listTitle').textContent = textIndex?.title ?? (page === 'products' ? 'Product index' : 'Selected products');
@@ -1121,6 +1238,7 @@ async function render() {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  if (featuredResearch) selectedPaper = 0;
   if (textIndex && !contactPage && !developmentPage) renderTextIndex(textIndex);
   $('scene').scrollTop = 0;
   const detail = $('detail');
@@ -1136,12 +1254,41 @@ async function render() {
   document.body.classList.remove('product-content-open');
   const colabReading = target === 'p/colab';
   document.body.classList.toggle('colab-reading', colabReading);
+  document.body.classList.toggle('statclaim-reading', target === 'p/statclaim');
   if (reading) {
     select(i);
     const purpose = presentation[slug(i)].purpose;
     detail.innerHTML = productHero(i);
     let overview;
-    if (slug(i) === 'nsqr') {
+    if (slug(i) === 'statclaim') {
+      overview = document.createElement('section');
+      overview.className = 'product-intro statclaim-intro';
+      overview.innerHTML = `
+        <figure class="statclaim-derivation" aria-label="Illustration of a proof obligation for a fixed-sample Fisher exact test">
+          <figcaption>Fisher exact test · fixed study design</figcaption>
+          <div class="derivation-premises">
+            <code><span>let</span> design = fixed(model=study)</code>
+            <code><span>let</span> claim = typeI(analysis)</code>
+            <code><span>let</span> verification = verify(claim)</code>
+          </div>
+          <div class="derivation-rule" aria-hidden="true">Stated sampling assumptions</div>
+          <div class="derivation-conclusion">
+            <span>∀ p ∈ [0, 1]</span>
+            <strong>Prₚ(reject H₀) ≤ 1/20</strong>
+            <small>✓ Verified in Lean</small>
+          </div>
+        </figure>
+        <div>
+          <h1>stat<span>Claim</span></h1>
+          <p>Study designs as types, protocols as programs and statistical claims as proof obligations.</p>
+          <p>Specify an analysis in our declarative language and verify supported guarantees under explicit assumptions.</p>
+          <a href="${productAccessLinks.statclaim}" target="_blank" rel="noopener noreferrer">Open studio <span aria-hidden="true">↗</span></a>
+          <div class="statclaim-intro-links">
+            <a href="#verification">Verification example ↗</a>
+            <a href="#research/statclaim">Research paper ↗</a>
+          </div>
+        </div>`;
+    } else if (slug(i) === 'nsqr') {
       overview = document.createElement('section');
       overview.className = 'product-intro nsqr-intro';
       overview.innerHTML = `
@@ -1218,8 +1365,8 @@ async function render() {
     if (!colabReading) {
       const back = document.createElement('a');
       back.className = 'all-products';
-      back.href = '#products';
-      back.textContent = '← All products';
+      back.href = readingWork ? '#work' : '#products';
+      back.textContent = readingWork ? '← Selected work' : '← All products';
       overview.append(back);
     }
     detail.append(overview);
@@ -1233,6 +1380,7 @@ async function render() {
     let reveal;
     if (lipidPlot) reveal = createLipidReveal(detail, overview);
     if (overview.matches('.nsqr-intro')) reveal = createQrReveal(detail, overview);
+    if (overview.matches('.statclaim-intro')) reveal = createStatClaimReveal(overview);
     if (overview.matches('.presence-intro')) reveal = createPresenceReveal(detail, overview);
     if (overview.matches('.vault-intro')) reveal = createVaultReveal(detail, overview);
     function alignCard() {
@@ -1326,7 +1474,7 @@ async function render() {
       {signal: productBarScroll.signal});
     watchProductBarScroll(detail);
   }
-  document.title = colabReading ? 'coLab — NEURASENSE' : ((i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense').toUpperCase();
+  document.title = colabReading ? 'coLab — NEURASENSE' : target === 'p/statclaim' ? 'statClaim — NEURASENSE' : ((i >= 0 ? products[i][0] : textIndex?.title ?? (homePage ? 'Software & Research' : verificationPage ? 'Formal Verification' : workPage ? 'Selected Work' : page)) + ' — Neurasense').toUpperCase();
   if(animate)$('scene').animate([{opacity:0,filter:'blur(14px)',transform:'translateY(22px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});
   if (tuning && !paused && !reduced.matches) {
     $('crtTuning').animate([
@@ -1336,7 +1484,8 @@ async function render() {
     ], {duration: 150});
   }
   hovering=false;
-  if (mobileCarousel()) syncCarousel();
+  if (homePage) syncCarousel();
+  else if (productIndex && selected >= catalogueProducts.length) select(0);
   else schedule();
 }
 const mode = $('mode');
@@ -1443,7 +1592,7 @@ document.addEventListener('visibilitychange',schedule);
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',timeStyle:'medium'});
 function tick(){$('clock').textContent=clock.format(new Date())+' SLST'}
 tick();setInterval(tick,1000);
-const phrases=['Carefully engineered.','Software & research.','Neurasense studio.'];
+const phrases=['Carefully engineered.','Formally verified programs.','Software & research.','Neurasense studio.'];
 let phrase=0;
 setInterval(()=>{if(paused||expanded||document.hidden||$('phrase').hidden)return;const next=phrases[++phrase%phrases.length];let n=0;const id=setInterval(()=>{n+=2;$('phrase').textContent=next.slice(0,n)+next.slice(n).replace(/\S/g,()=>String.fromCharCode(65+Math.floor(Math.random()*26)));if(n>=next.length)clearInterval(id)},32)},6400);
 window.addEventListener('hashchange',render);

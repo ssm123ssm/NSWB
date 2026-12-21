@@ -228,7 +228,7 @@ footer,
   vertical-align: -.12em;
 }
 
-body.product-index #scene {
+body:is(.product-index, .work-page) #scene {
   background-color: #090b0c;
 }
 
@@ -242,24 +242,24 @@ body.expanded footer {
   visibility: hidden;
 }
 
-body.product-index #backdrops {
+body:is(.product-index, .work-page) #backdrops {
   overflow: hidden;
 }
 
-body.product-index .shot {
+body:is(.product-index, .work-page) .shot {
   inset: -4px;
 }
 
-body.product-index .shot:not(.shot-lipd-hub):not(.shot-vault),
-body.product-index .shot img {
+body:is(.product-index, .work-page) .shot:not(.shot-lipd-hub):not(.shot-vault),
+body:is(.product-index, .work-page) .shot img {
   filter: blur(1.5px);
 }
 
-body.product-index .shot-aes {
+body:is(.product-index, .work-page) .shot-aes {
   background-position: left top;
 }
 
-body.product-index:not(.paused) .shot {
+body:is(.product-index, .work-page):not(.paused) .shot {
   transition-duration: .28s, 9s;
 }
 
@@ -319,7 +319,7 @@ body.product-index:not(.paused) .shot {
 }
 
 @media (max-width: 760px) {
-  body.product-index #scene {
+  body:is(.product-index, .work-page) #scene {
     top: calc(var(--gap) + var(--mast) + 60px);
     bottom: calc(var(--gap) + 40px);
     display: grid;
@@ -329,19 +329,19 @@ body.product-index:not(.paused) .shot {
     padding: 12px var(--gap) 0;
   }
 
-  body.product-index #listing {
+  body:is(.product-index, .work-page) #listing {
     position: static;
     grid-area: 1 / 1;
     width: 100%;
   }
 
-  body.product-index :is(#backdrops, #productPreview) {
+  body:is(.product-index, .work-page) :is(#backdrops, #productPreview) {
     position: relative;
     inset: auto;
     grid-area: 2 / 1;
   }
 
-  body.product-index #backdrops::after {
+  body:is(.product-index, .work-page) #backdrops::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -2085,96 +2085,25 @@ body.research .featured-paper-preview #indexPreviewSummary { text-transform: non
   .statclaim-intro > div > a { padding: 6px 0; }
 }
 
-/* Selected web projects use their own site photography and typography. */
-#workPage {
+/* Selected work shares the product catalogue's index and preview. */
+body.work-page .shot::after {
+  content: '';
   position: absolute;
-  inset: 42px var(--gap) 48px;
-  display: grid;
-  grid-template-columns: var(--card) minmax(0, 1fr);
-  gap: max(2vw, var(--gap));
-  overflow: auto;
-  color: #f5f4ef;
-  scrollbar-width: thin;
+  inset: 0;
+  background: #0005;
 }
 
-.work-intro {
-  align-self: start;
-  margin-top: calc(var(--mast) + 80px + var(--gap) - 42px);
-  max-width: 32ch;
+body.work-page :is(.shot-work-shashika, .shot-work-supun) {
+  background-position: left center;
 }
-.work-intro h1 {
-  margin: 0 0 10px;
-  font-weight: 500;
-}
-.work-intro p {
-  text-transform: none;
-  margin: 0;
-  line-height: 1.55;
-  color: #bbc1bc;
-}
-.work-projects {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
-  gap: clamp(14px, 2vw, 28px);
-  min-width: 0;
-}
-.work-projects article {
-  min-width: 0;
-}
-.work-projects a {
-  display: block;
-  text-decoration: none;
-}
-.work-projects img {
-  width: 100%;
-  aspect-ratio: 8 / 5;
-  object-fit: cover;
-  display: block;
-  border: 1px solid #ffffff20;
-}
-.work-project-copy {
-  padding: 12px 0;
-  display: grid;
-  gap: 7px;
-}
-.work-project-copy h2 {
-  font-size: 16px;
-  font-weight: 500;
-  text-transform: none;
-  margin: 0;
-}
-.work-project-copy p {
-  text-transform: none;
-  color: #bbc1bc;
-  line-height: 1.5;
-  margin: 0;
-}
-.work-domain {
-  text-decoration: underline;
-  text-transform: none;
-  text-underline-offset: 3px;
-  width: fit-content;
-}
-.work-projects a:hover .work-domain,
-.work-projects a:focus-visible .work-domain { color: #fff; }
-.work-projects a:hover img { border-color: #bdc8c1; }
-body.work-page .shade { display: none; }
 
-@media (min-width: 761px) and (max-width: 950px) {
-  .work-projects { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .work-projects img { max-height: 320px; }
+#workRows .row {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  gap: 6px;
 }
+
 @media (max-width: 760px) {
-  #workPage {
-    inset: 44px var(--gap) 54px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    padding: 14px 0;
-  }
-  .work-intro { margin: 0; max-width: none; }
-  .work-projects { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  #workRows .row { padding: 9px 4px; align-items: center; }
 }
 
 /* The mobile menu must remain usable when the site's motion is paused. */

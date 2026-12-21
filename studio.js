@@ -87,6 +87,28 @@ const presentation = {
 };
 const productCaption = ({summary, captionDetails}) => captionDetails ? summary + ' ' + captionDetails : summary;
 const image = i => presentation[slug(i)].image;
+const workProjects = [
+  ...products.slice(catalogueProducts.length).map(([name, category], i) => {
+    const product = slug(catalogueProducts.length + i);
+    return {name, category, href: '#p/' + product, caption: productCaption(presentation[product]), shot: 'shot-' + product};
+  }),
+  {
+    name: 'Shashika Bandara',
+    category: 'Academic website',
+    href: 'https://shashikabandara.com/',
+    caption: 'An academic website for global health policy and governance, bringing together research, publications, teaching, journalism and photography.',
+    shot: 'shot-work-shashika',
+    image: 'media/work-shashika.webp'
+  },
+  {
+    name: 'Supun Manathunga',
+    category: 'Academic portfolio',
+    href: 'https://supun.is-a.dev/',
+    caption: 'A terminal-inspired academic portfolio for research in Bayesian methods, sequential Monte Carlo and infectious disease epidemiology.',
+    shot: 'shot-work-supun',
+    image: 'media/work-supun.webp'
+  }
+];
 const productSections = {
   colab: {Overview: 'overview', Workflow: 'communication', Features: 'features', FAQ: 'faq'},
 };
@@ -98,7 +120,7 @@ const productAccessLinks = {
   presence: '#information/access/Presence',
 };
 const touchPrimary = matchMedia('(hover: none)');
-let selected = 0, page = '', expanded = false, timer, transition = 0;
+let selected = 0, selectedWork = 0, page = '', expanded = false, timer, transition = 0;
 let paused = reduced.matches, hovering = false;
 function makeLink(i, className, markup) {
   const link = document.createElement('a');
@@ -152,6 +174,44 @@ products.forEach(([name, category], i) => {
   };
   $('rows').append(row);
   $('roster').append(makeLink(i,'pair','<span>'+name+'</span><span>'+category+'</span>'));
+});
+
+function configureCatalogueLink(link, href) {
+  link.href = href;
+  if (href.startsWith('#')) {
+    link.removeAttribute('target');
+    link.removeAttribute('rel');
+  } else {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+}
+
+workProjects.forEach((project, i) => {
+  if (project.image) {
+    const shot = document.createElement('div');
+    shot.className = 'shot ' + project.shot;
+    shot.style.backgroundImage = 'url("' + project.image + '")';
+    $('backdrops').append(shot);
+  }
+  const row = document.createElement('a');
+  row.className = 'row';
+  row.innerHTML = '<span>' + project.name + '</span><span>' + project.category + '</span><span>Live</span>';
+  configureCatalogueLink(row, project.href);
+  row.onpointerenter = event => {
+    if (event.pointerType === 'mouse' && !mobileWidth.matches) selectWork(i);
+  };
+  row.onfocus = () => selectWork(i);
+  row.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const touch = event.pointerType === 'touch' || event.pointerType === 'pen'
+      || (!event.pointerType && event.detail > 0 && touchPrimary.matches);
+    if (touch) {
+      event.preventDefault();
+      selectWork(i);
+    }
+  };
+  $('workRows').append(row);
 });
 
 for (const productSlug of ['statclaim', 'vault', 'lipd-hub', 'aes']) {
@@ -493,22 +553,37 @@ function present(i){
   feature.href='#p/'+productSlug;
   feature.querySelector('strong').textContent=products[i][0];
   feature.querySelector('span').textContent = mobileCarousel() ? product.summary : productSlug === 'colab' ? caption : tagline ?? products[i][2];
+  presentPreview(feature.hash, products[i][0], caption, 'Open product');
+}
+function presentPreview(href, name, caption, action) {
   const description = $('productDescription');
   if (description.textContent !== caption) description.textContent = caption;
-  const openProduct = $('openProduct');
-  openProduct.href = feature.hash;
-  openProduct.setAttribute('aria-label', 'Open ' + products[i][0]);
+  const link = $('openProduct');
+  configureCatalogueLink(link, href);
+  link.setAttribute('aria-label', 'Open ' + name);
+  $('openPreviewLabel').textContent = action;
+}
+function setActiveRow(container, index) {
+  [...container.children].forEach((row, n) => {
+    const active = index === n;
+    row.classList.toggle('active', active);
+    if (active) row.setAttribute('aria-current', 'true');
+    else row.removeAttribute('aria-current');
+  });
 }
 function select(i) {
   present(i);
   selected=i;
   [...$('backdrops').children].forEach((el,n)=>el.classList.toggle('on',i===n));
-  [...$('rows').children].forEach((row, n) => {
-    const active = i === n;
-    row.classList.toggle('active', active);
-    if (active) row.setAttribute('aria-current', 'true');
-    else row.removeAttribute('aria-current');
-  });
+  setActiveRow($('rows'), i);
+  schedule();
+}
+function selectWork(i) {
+  selectedWork = i;
+  const project = workProjects[i];
+  presentPreview(project.href, project.name, project.caption, project.href.startsWith('#') ? 'Open project' : 'Visit website');
+  [...$('backdrops').children].forEach(shot => shot.classList.toggle('on', shot.classList.contains(project.shot)));
+  setActiveRow($('workRows'), i);
   schedule();
 }
 $('rows').onpointerleave = $('rows').onfocusout = () => {hovering=false;schedule()};
@@ -518,12 +593,14 @@ let lastProductStep = -Infinity;
 let lastProductDirection = 0;
 
 $('scene').addEventListener('wheel', event => {
-  if (page !== 'products' || !event.target.closest('#listing, #productPreview') || event.ctrlKey) return;
+  const reviewingWork = page === 'work';
+  if ((page !== 'products' && !reviewingWork) || !event.target.closest('#listing, #productPreview') || event.ctrlKey) return;
   const {deltaMode, deltaX, deltaY, timeStamp} = event;
   if (!deltaY || Math.abs(deltaX) > Math.abs(deltaY)) return;
   const direction = Math.sign(deltaY);
-  const next = selected + direction;
-  if (next < 0 || next >= catalogueProducts.length) {
+  const next = (reviewingWork ? selectedWork : selected) + direction;
+  const count = reviewingWork ? workProjects.length : catalogueProducts.length;
+  if (next < 0 || next >= count) {
     wheelTravel = 0;
     return;
   }
@@ -536,7 +613,8 @@ $('scene').addEventListener('wheel', event => {
   wheelTravel = 0;
   lastProductStep = timeStamp;
   lastProductDirection = direction;
-  select(next);
+  if (reviewingWork) selectWork(next);
+  else select(next);
 }, {passive: false});
 
 function sitemap(open) {
@@ -1177,7 +1255,7 @@ async function render() {
   tuningTarget = undefined;
   cancelHold();
   menu(false);
-  const animate=page && target !== 'products' && !tuning && effect !== "accessible" && !reduced.matches && innerWidth>760;
+  const animate=page && target !== 'products' && target !== 'work' && !tuning && effect !== "accessible" && !reduced.matches && innerWidth>760;
   if(animate){
     const exit=$('scene').animate([{opacity:1},{opacity:0,filter:'blur(14px)',transform:'translateY(-14px)'}],{duration:520,easing:'ease-in',fill:'forwards'});
     await exit.finished;exit.cancel();
@@ -1187,6 +1265,7 @@ async function render() {
   const i=products.findIndex((_,n)=>target==='p/'+slug(n));
   const reading = i >= 0;
   const readingWork = i >= catalogueProducts.length;
+  if (readingWork) selectedWork = i - catalogueProducts.length;
   const productIndex = page === 'products';
   const homePage = page === 'home';
   const verificationPage = page === 'verification';
@@ -1197,15 +1276,13 @@ async function render() {
   document.body.classList.toggle('verification-page', verificationPage);
   document.body.classList.toggle('work-page', workPage);
   document.body.classList.toggle('development', page === 'in-development');
-  document.body.classList.toggle('catalogue', productIndex || Boolean(textIndex));
+  document.body.classList.toggle('catalogue', productIndex || workPage || Boolean(textIndex));
   document.body.classList.toggle('product-index', productIndex);
   document.body.classList.toggle('text-index', Boolean(textIndex));
   const contactPage = page === 'information';
   const developmentPage = page === 'in-development';
   $('homeVision').hidden = !homePage;
   $('verificationPage').hidden = !verificationPage;
-  $('workPage').hidden = !workPage;
-  if (workPage) $('workPage').scrollTop = 0;
   if (verificationPage) {
     $('verificationPage').scrollTop = 0;
     $('verificationPage').querySelector('.statclaim-case').scrollTop = 0;
@@ -1220,12 +1297,13 @@ async function render() {
     if (accessProduct) $('requestSubject').value = accessProduct[0] + ' access request';
   }
   $('indexPreview').querySelector('.indexPreview-card').hidden = contactPage;
-  $('listing').hidden = reading || developmentPage || contactPage || verificationPage || workPage;
-  $('rows').hidden = Boolean(textIndex);
+  $('listing').hidden = reading || developmentPage || contactPage || verificationPage;
+  $('rows').hidden = Boolean(textIndex) || workPage;
+  $('workRows').hidden = !workPage;
   $('indexRows').hidden = !textIndex || contactPage;
   $('indexPreview').hidden = !textIndex || developmentPage || contactPage;
-  $('productPreview').hidden = !productIndex;
-  $('backdrops').hidden = Boolean(textIndex) || verificationPage || workPage;
+  $('productPreview').hidden = !productIndex && !workPage;
+  $('backdrops').hidden = Boolean(textIndex) || verificationPage;
   $('feature').hidden=page!=='home';
   $('detail').hidden=!reading;
   $('footerProducts').href = readingWork ? '#work' : '#products';
@@ -1233,7 +1311,7 @@ async function render() {
   $('mode').hidden=reading || productIndex || verificationPage || workPage || (Boolean(textIndex) && page !== 'research');
   $('modeLabel').textContent = page === 'research' ? 'Hold for index' : 'Hold for Researches';
   $('mode').setAttribute('aria-label', page === 'research' ? 'Return to selected products' : 'Open Research');
-  $('listTitle').textContent = textIndex?.title ?? (page === 'products' ? 'Product index' : 'Selected products');
+  $('listTitle').textContent = textIndex?.title ?? (workPage ? 'Selected work' : productIndex ? 'Product index' : 'Selected products');
   for (const link of $('shell').querySelectorAll('.mast nav a, #sitemap a')) {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -1485,7 +1563,8 @@ async function render() {
   }
   hovering=false;
   if (homePage) syncCarousel();
-  else if (productIndex && selected >= catalogueProducts.length) select(0);
+  else if (workPage) selectWork(selectedWork);
+  else if (productIndex) select(selected >= catalogueProducts.length ? 0 : selected);
   else schedule();
 }
 const mode = $('mode');

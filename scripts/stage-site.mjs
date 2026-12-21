@@ -18,7 +18,7 @@ for (const name of ['app', 'content', 'public', 'package.json', 'package-lock.js
 }
 await copy(join(site, 'next.config.mjs'), join(output, 'base.config.mjs'));
 for (const name of [
-  'index.html', 'style.css', 'studio.js', 'binary-rain.js', 'media',
+  'index.html', 'favicon.svg', 'favicon-96.png', 'style.css', 'studio.js', 'binary-rain.js', 'media',
   'product-details.css', 'studies.js', 'aes', 'lipd-hub', 'nsqr', 'presence', 'vault'
 ]) {
   await copy(join(studio, name), join(output, 'public', name));

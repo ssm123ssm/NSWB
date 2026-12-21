@@ -1463,7 +1463,8 @@ async function submitRequest(event) {
     name: form.elements.namedItem('name').value.trim(),
     email: form.elements.namedItem('email').value.trim(),
     subject: form.elements.namedItem('subject').value.trim(),
-    message: form.elements.namedItem('message').value.trim()
+    message: form.elements.namedItem('message').value.trim(),
+    company: form.elements.namedItem('company')?.value || ''
   };
   try {
     const response = await fetch('/api/contact', {

@@ -1,0 +1,4 @@
+.resendkey
+.env
+.env.*
+.vercel/

@@ -50,6 +50,7 @@
     <summary>Write to us <span aria-hidden="true"></span></summary>
     <div class="contactBody">
     <form id="connectRequest" class="requestForm">
+      <input type="hidden" name="company" value="">
       <label for="requestName">Name</label><input id="requestName" name="name" autocomplete="name" maxlength="120" required>
       <label for="requestEmail">Email</label><input id="requestEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
       <label for="requestSubject">Subject</label><input id="requestSubject" name="subject" maxlength="120" type="text" required>
@@ -83,6 +84,7 @@
       <h2 id="productAccessTitle">Request access</h2>
       <form class="requestForm">
         <input type="hidden" name="subject">
+        <input type="hidden" name="company" value="">
         <label for="accessName">Name</label><input id="accessName" name="name" autocomplete="name" maxlength="120" required>
         <label for="accessEmail">Email</label><input id="accessEmail" name="email" type="email" autocomplete="email" required>
         <label for="accessUse">Intended use</label><textarea id="accessUse" name="message" rows="3" maxlength="4000" required></textarea>

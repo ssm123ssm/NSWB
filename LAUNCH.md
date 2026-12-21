@@ -1,6 +1,10 @@
 # Neurasense launch
 
-The static preview runs with `python3 dev.py`. It forwards contact submissions to the live service. Publishing the static folder alone would omit the contact API, research library and legal pages.
+The static preview runs with `python3 dev.py`. It forwards contact submissions to the live service. The Vercel deployment serves the studio and the `api/contact.js` serverless email handler. Publishing only the static files to a different host would omit this API, and the studio does not include the older research library and legal pages.
+
+## Deploy the studio on Vercel
+
+Configure `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` in the Vercel project environment. `CONTACT_FROM_EMAIL` must use a domain verified in Resend. Set `CONTACT_TO_EMAIL` to select the recipient (the default is `hello@neurasense.io`). Redeploy after changing these variables. Contact success requires Resend to accept the email.
 
 ## Prepare the combined site
 

@@ -1914,20 +1914,34 @@ body.research .featured-paper-preview #indexPreviewSummary { text-transform: non
 
 @media (max-width: 760px) {
   body.home-page #scene:has(#feature:not([hidden])) {
-    grid-template: minmax(176px, 1fr) auto auto / minmax(0, 1fr);
+    grid-template: minmax(176px, 1fr) auto / minmax(0, 1fr);
   }
-  body.home-page #homeVision {
-    position: static;
-    grid-area: 2 / 1;
-    width: 100%;
-    gap: 7px;
-    padding: 10px var(--gap);
-    margin: 0;
-    background: #030708;
+  body:not(.expanded) #shell > #homeVision { display: none; }
+  #shell > #homeVision {
+    padding: 12px 12px 0;
+    gap: 0;
+    justify-items: stretch;
+    text-shadow: none;
+    color: var(--ink);
   }
-  #homeVisionTitle { font-size: 16px; max-width: none; }
+  #shell #homeVision a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+  }
+  #shell #homeVision a:first-of-type { padding-top: 12px; }
+  #shell #homeVision a:last-of-type { padding-bottom: 12px; }
+  #shell #homeVisionTitle {
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: uppercase;
+    max-width: none;
+    margin-bottom: -4px;
+  }
   body.home-page #scene:has(#feature:not([hidden])) #listing {
-    grid-area: 3 / 1;
+    grid-area: 2 / 1;
     margin: 0;
     overflow: visible;
     bottom: auto;

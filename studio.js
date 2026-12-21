@@ -483,6 +483,15 @@ function renderTextIndex(index) {
   selectEntry(index === textIndexes.research ? selectedPaper : 0);
 }
 const mobileWidth = matchMedia('(max-width:760px)');
+function placeHomeVision() {
+  const vision = $('homeVision');
+  vision.classList.toggle('paper', mobileWidth.matches);
+  if (mobileWidth.matches) $('editorial').before(vision);
+  else if (vision.parentElement !== $('scene')) $('verificationPage').before(vision);
+}
+mobileWidth.addEventListener('change', placeHomeVision);
+placeHomeVision();
+
 const featuredCount = Math.min(5, catalogueProducts.length);
 const mobileCarousel = () => mobileWidth.matches && page === 'home';
 function syncCarousel() {
